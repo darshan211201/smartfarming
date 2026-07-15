@@ -1,0 +1,21 @@
+<!DOCTYPE html><html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Farm Weather</title><style>body{font-family:Arial;margin:0;background:#eef6ee}.card{max-width:700px;margin:40px auto;background:#fff;padding:20px;border-radius:12px;box-shadow:0 2px 8px #0002}button,input{padding:10px}#out{margin-top:20px}</style></head><body><div class='card'><h2>🌱 Farm Weather Dashboard</h2><button onclick='gps()'>Use My Location</button> <input id='city' placeholder='Search city'><button onclick='searchCity()'>Search</button><div id='out'></div></div><script>
+async function load(lat,lon,name){
+out.innerHTML='Loading...';
+let u=`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code`;
+let d=await fetch(u).then(r=>r.json());
+out.innerHTML=`<h3>${name}</h3><p>🌡 ${d.current.temperature_2m}°C</p><p>💧 ${d.current.relative_humidity_2m}%</p><p>💨 ${d.current.wind_speed_10m} km/h</p>`;
+}
+function gps(){
+if(!navigator.geolocation){alert('Not supported');return;}
+navigator.geolocation.getCurrentPosition(async p=>{
+let la=p.coords.latitude,lo=p.coords.longitude;
+load(la,lo,'Current Location');
+},e=>alert('Location permission denied.'));
+}
+async function searchCity(){
+let q=city.value.trim();if(!q)return;
+let g=await fetch('https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(q)).then(r=>r.json());
+if(!g.results){alert('Not found');return;}
+let r=g.results[0];load(r.latitude,r.longitude,r.name+', '+(r.country||''));
+}
+</script></body></html>
